@@ -26,7 +26,7 @@ On 2026-11-29 the owner decided that the hardware key signs releases only. Agent
 
 - Every consumer gets the change through `copier update`. Until a consumer updates, its own push hook still asks for the owner's signature on `main`, and its `owner-seal` check still runs.
 - The owner applies the new `ceremony-base` ruleset to each repository. While a live ruleset still requires `owner-seal`, a pull request in that repository merges only through the admin bypass.
-- The rune CLI removes `rune sign open`, `submit`, `next`, `all`, and `queue` in its own change.
+- The rune CLI removes `rune sign open`, `submit`, and `adopt` and the two seal request kinds in its own change. Its signing queue stays and takes release tags.
 - The Purpose sections of the three specs still describe the seals. The archive rewrites them.
 
 [OPENSEAL]: ../../specs/glossary/open-seal.md
