@@ -237,6 +237,42 @@ class OptionalReviewConfigurationTests(unittest.TestCase):
                 self.assertIn("merge_group", steps["Release notes attestation"]["if"])
                 self.assertNotIn("pull_request", steps["Release notes attestation"]["if"])
 
+    def test_every_required_check_reports_on_the_queue_commit(self):
+        # docs/specs/deterministic-merge-checks: the merge queue waits for
+        # every required context on the commit it builds. A context with no
+        # merge_group producer never reports there, and the entry times out.
+        for root in COPIES:
+            with self.subTest(root=root):
+                required = set()
+                for path in sorted((root / ".github/rulesets").glob("*.json")):
+                    for entry in read_json(path)["rules"]:
+                        if entry["type"] == "required_status_checks":
+                            required |= {c["context"] for c in entry["parameters"]["required_status_checks"]}
+                reported = set()
+                for path in sorted((root / ".github/workflows").glob("*.yaml")):
+                    workflow = read_yaml(path)
+                    if "merge_group" in (triggers(workflow) or {}):
+                        reported |= {job.get("name", key) for key, job in workflow["jobs"].items()}
+                self.assertTrue(required)
+                self.assertEqual(required - reported, set())
+
+    def test_queued_merge_reports_the_pull_request_side_result(self):
+        # The queue commit gets review/correctness from the mirror's results
+        # on the queued head, and the base-branch copy has the last word.
+        for root in COPIES:
+            with self.subTest(root=root):
+                workflow = read_yaml(root / ".github/workflows/review-correctness.yaml")
+                self.assertEqual(triggers(workflow)["merge_group"]["types"], ["checks_requested"])
+                self.assertIn("github.event.merge_group.head_ref", workflow["concurrency"]["group"])
+                self.assertIn("github.event_name == 'pull_request_target'", workflow["jobs"]["review"]["if"])
+                steps = {step["name"]: step for step in workflow["jobs"]["review-context"]["steps"]}
+                queued = steps["Queued merge"]
+                self.assertEqual(queued["if"], "github.event_name == 'merge_group'")
+                self.assertEqual(steps["Pull request"]["if"], "github.event_name != 'merge_group'")
+                self.assertEqual(queued["env"]["QUEUE_REF"], "${{ github.event.merge_group.head_ref }}")
+                self.assertNotIn("${{", queued["run"])
+                self.assertIn('[ "$event" = "pull_request_target" ]', queued["run"])
+
     def test_draft_opens_after_the_deterministic_checks(self):
         # docs/specs/sealed-review-ceremony, First push opens a draft: the draft
         # re-enters on the completed Quality push run of the same repository,
