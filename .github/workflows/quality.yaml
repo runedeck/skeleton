@@ -1,8 +1,7 @@
 name: Quality
 
 # Two runs, two facts. The push run proves the head commit: it is the
-# green-head signal Draft Open and the review controller re-enter on, and
-# its log is the receipt `rune sign submit` carries. The merge_group run
+# green-head signal Draft Open and the review controller re-enter on. The merge_group run
 # proves the merge the queue is about to make, and the ruleset requires it.
 # There is no pull_request run: GitHub builds that merge commit once and
 # never rebuilds it when the base moves, so its verdict is about a tree
@@ -43,12 +42,6 @@ jobs:
 
             - name: Test worktree cleanup
               run: bash tests/worktree-done
-
-            - name: Test the seal verifier
-              run: bash tests/verify-seal
-
-            - name: Test the direct-push signature verifier
-              run: bash tests/verify-range-signatures
 
             - name: Test the trusted-key resolver
               run: bash tests/trusted-keys

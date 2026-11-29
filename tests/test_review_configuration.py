@@ -165,24 +165,23 @@ class OptionalReviewConfigurationTests(unittest.TestCase):
                 self.assertIn("ready_for_review", review["if"])
                 self.assertNotIn("contains(github.event.pull_request.labels.*.name, 'review:runeseer')", review["if"])
                 # Green draft starts the funnel: no draft guard, no readiness
-                # job, so the paid round runs before the owner's key touch.
+                # job, so the paid round runs before the pull request is ready.
                 self.assertNotIn("draft == false", review["if"])
                 self.assertNotIn("release", workflow["jobs"])
                 self.assertIn("head.repo.full_name == github.repository", review["if"])
 
     def test_required_checks_bind_everyone(self):
         # docs/specs/sealed-review-ceremony, Owner Veto and Lane Independence,
-        # and docs/specs/owner-release-ceremony, Owner Direct Push: the three
-        # required checks bind every pull request; the repository admin
-        # role, the owner, bypasses both rulesets for a direct push, and the
-        # guarded push requires the owner's signature on every commit such
-        # a push adds. The same bypass on both files matches the live
-        # rulesets, so the drift report stays quiet.
+        # and docs/specs/owner-release-ceremony, Owner Direct Push: the two
+        # required checks bind every pull request, and the repository admin
+        # role, the owner, bypasses both rulesets for a direct push. The
+        # same bypass on both files matches the live rulesets, so the drift
+        # report stays quiet.
         # docs/specs/deterministic-merge-checks, Deterministic Checks
         # Independent of Review: the merge queue is on, so `quality` is
         # reported twice, on the head by the push run and on the merge by
         # the merge_group run, and the ruleset requires the context.
-        required = {"quality", "owner-seal", "review/correctness"}
+        required = {"quality", "review/correctness"}
         admin = [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]
         for root in COPIES:
             with self.subTest(root=root):
@@ -206,34 +205,14 @@ class OptionalReviewConfigurationTests(unittest.TestCase):
                     read_json(COPIES[1] / ".github/rulesets" / name),
                 )
 
-    def test_owner_seal_runs_from_the_default_branch(self):
-        # The check never runs the candidate tree: pull_request_target, a
-        # default-branch checkout, and two check runs the ruleset and the
-        # controller read by name.
+    def test_no_seal_workflow_remains(self):
+        # docs/specs/owner-release-ceremony: the owner's key signs release
+        # tags only, so no workflow checks a seal on a pull request.
         for root in COPIES:
             with self.subTest(root=root):
-                workflow = read_yaml(root / ".github/workflows/owner-seal.yaml")
-                events = triggers(workflow)
-                self.assertEqual(list(events), ["pull_request_target"])
-                self.assertTrue({"ready_for_review", "synchronize", "edited"}.issubset(events["pull_request_target"]["types"]))
-                self.assertEqual(workflow["permissions"], {})
-                jobs = workflow["jobs"]
-                self.assertEqual({job["name"] for job in jobs.values()}, {"owner-seal/open", "owner-seal"})
-                seal = next(job for job in jobs.values() if job["name"] == "owner-seal")
-                self.assertEqual(seal["needs"], "open")
-                self.assertEqual(seal["if"], "always()")
-                for job in jobs.values():
-                    for step in job["steps"]:
-                        if "uses" in step and step["uses"].startswith("actions/checkout@"):
-                            self.assertEqual(step["with"]["ref"], "${{ github.event.repository.default_branch }}")
-                            self.assertIs(step["with"]["persist-credentials"], False)
-                merge = next(step for step in seal["steps"] if step.get("name") == "Verify the merge-seal")
-                self.assertIn("--ledger", merge["run"])
-                self.assertNotIn("--no-ledger", merge["run"])
-        self.assertEqual(
-            read_yaml(COPIES[0] / ".github/workflows/owner-seal.yaml"),
-            read_yaml(COPIES[1] / ".github/workflows/owner-seal.yaml"),
-        )
+                self.assertFalse((root / ".github/workflows/owner-seal.yaml").exists())
+                self.assertFalse((root / "scripts/verify-seal").exists())
+                self.assertFalse((root / "scripts/verify-range-signatures").exists())
 
     def test_quality_proves_the_head_on_push_and_the_merge_in_the_queue(self):
         # docs/specs/deterministic-merge-checks: quality runs on push (the

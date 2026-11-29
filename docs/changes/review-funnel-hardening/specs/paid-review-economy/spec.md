@@ -6,7 +6,7 @@ Paid review MUST spend proportionally and within a bound. The correctness lane M
 
 #### Scenario: Controller invites the lane
 
-- **WHEN** a pull request becomes ready with a valid open-seal, or a later green head appears
+- **WHEN** a pull request becomes ready, or a later green head appears
 - **THEN** the controller runs the triage and invites the correctness lane only when the triage admits the head
 
 #### Scenario: Green head after the poll window

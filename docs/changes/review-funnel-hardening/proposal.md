@@ -16,10 +16,9 @@ The first pull request through the sealed funnel, `runedeck/cli` #67 on 2026-09-
 - The review-correctness caller gains a `workflow_run` trigger on `Quality` completing green, maps the head to its open pull request, and enters the controller as a green-head event. The five-minute poll stays as the fast path.
 - Consumers call the controller at a seer tag, not `@main`. Caller and body carry one protocol version and fail closed on a mismatch.
 - The paid-review economy binds a round to `(reviewed_sha, generation)`, records the base it saw, counts a round when the model is called, caps attempts at twice the round budget, and continues a base-reset into triage without consuming labels.
-- The cli emits the ceremony contract as golden files (open-seal, merge-seal, `ledger` line, receipt, staleness input). Skeleton and seer tests consume them with negative cases. Two ad-hoc fixtures (open-seal, lane table) fold into the contract.
+- The cli emits the ceremony contract as golden files (`ledger` line, receipt, staleness input). Skeleton and seer tests consume them with negative cases. The ad-hoc lane-table fixture folds into the contract.
 - `quality.yaml` caches the Rust build keyed on `Cargo.lock`, read-only for forks, off on the `main` run. The push run is the one CI build per push.
 - Notices name lanes ("runeseer round", "Codex and Cursor only"), never money. The owner read "paid round" as GitHub billing.
-- `rune sign open` writes the body before the key touch and resumes after a failed push only when the remote head, the sealed tree, and an unused nonce still match.
 - The freeze of `main` during a funnel pass becomes advisory guidance for batches of ceremony changes, not a rule the design depends on.
 
 ## Capabilities
@@ -33,5 +32,5 @@ The first pull request through the sealed funnel, `runedeck/cli` #67 on 2026-09-
 - `templates/base/.github/workflows/quality.yaml`, `review-correctness.yaml`, `draft-open.yaml`, `templates/base/.github/rulesets/*.json`, and the root copies.
 - `docs/specs/paid-review-economy`, `docs/specs/deterministic-merge-checks`, `docs/specs/sealed-review-ceremony`.
 - `tests/fixtures/ceremony-contract/` and the tests that read it.
-- Companion work outside this repository, listed in `tasks.md`: seer `review-correctness.yaml` (staleness, budget, base-reset, `workflow_run` entry, notice wording, protocol version, release tag), cli (`rune sign --emit-contract`, `sign open` body and resume, `sign submit` message order).
+- Companion work outside this repository, listed in `tasks.md`: seer `review-correctness.yaml` (staleness, budget, base-reset, `workflow_run` entry, notice wording, protocol version, release tag), cli (the ceremony contract writer). The seal parts left this change with `retire-review-seals`.
 - Consumers receive the template through one copier sync after skeleton and seer both carry this change. Until a consumer has a merge queue, its old merge-commit `quality` stays required.

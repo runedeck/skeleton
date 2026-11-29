@@ -1,6 +1,6 @@
 # Tasks
 
-Owner review in small groups: group 1, key touch, group 2, key touch. Companion edits in seer and cli merge through their own funnels and are listed with their repository.
+Owner review in small groups. The seal tasks left this change with `retire-review-seals`. Companion edits in seer and cli merge through their own funnels and are listed with their repository.
 
 ## 1. Integration in the queue, review on the head (skeleton)
 
@@ -17,13 +17,13 @@ Owner review in small groups: group 1, key touch, group 2, key touch. Companion 
 
 - [ ] 2.1 `paid-review-economy`: head-only binding, base recorded, model-call accounting with an attempt cap, base-reset continuation, green-head re-entry
 - [ ] 2.2 `deterministic-merge-checks`: head proof and merge proof as two required contexts
-- [ ] 2.3 `sealed-review-ceremony`: pinned controller with a protocol version, writer-published contract, lane-named notices, `rune sign open` body-before-touch and verified resume, freeze advisory
+- [ ] 2.3 `sealed-review-ceremony`: pinned controller with a protocol version, writer-published contract, lane-named notices, freeze advisory
 
 ## 3. Ceremony contract (skeleton side)
 
-- [ ] 3.1 `tests/fixtures/ceremony-contract/`: the five golden files and their `-bad-*` siblings, taken from `rune sign --emit-contract` (cli task 5.1)
-- [ ] 3.2 `tests/test_ceremony_contract.py`: open-seal and merge-seal through `scripts/verify-seal`, ledger line through the `owner-seal.yaml` jq path, receipt through the receipt rule, staleness through the controller's check
-- [ ] 3.3 fold the existing open-seal live-shape fixture and the lane-table fixture into 3.1
+- [ ] 3.1 `tests/fixtures/ceremony-contract/`: the three golden files and their `-bad-*` siblings, taken from the cli writer (cli task 5.1)
+- [ ] 3.2 `tests/test_ceremony_contract.py`: ledger line, receipt, and staleness input through the readers that use them
+- [ ] 3.3 fold the lane-table fixture into 3.1
 
 ## 4. Companion: seer `review-correctness.yaml`
 
@@ -38,15 +38,12 @@ Owner review in small groups: group 1, key touch, group 2, key touch. Companion 
 
 ## 5. Companion: cli
 
-- [ ] 5.1 `rune sign --emit-contract <dir>`: writes the five golden files and their negative siblings from the real writers, with a cli test that regenerates and diffs them
-- [ ] 5.2 `rune sign submit`: `admit()` reports "no verdict on this head" ahead of an undisposed thread (`src/cli/sign/queue/ledger.rs`)
-- [ ] 5.3 `rune sign open` writes the pull request body before the key touch
-- [ ] 5.4 `rune sign open --resume`: verifies the remote head, the sealed tree, and an unused nonce, then pushes and flips
-- [ ] 5.5 BabysitPR skill (deck): read every lane every tick, ledger in the change directory, `git merge-tree` before each push
+- [ ] 5.1 The cli writes the three golden files and their negative siblings from the real writers, with a cli test that regenerates and diffs them
+- [ ] 5.2 BabysitPR skill (deck): read every lane every tick, ledger in the change directory, `git merge-tree` before each push
 
 ## 6. Merge
 
-- [ ] 6.1 Owner review of groups 1 to 3, one key touch on skeleton main
-- [ ] 6.2 seer tag after group 4, one key touch on seer main
+- [ ] 6.1 Owner review of groups 1 to 3, then the owner pushes skeleton main
+- [ ] 6.2 seer tag after group 4
 - [ ] 6.3 Consumer copier sync, once, after skeleton main carries this change, `fable/lane-table-in-template` (`4a97592d`), and `fable/seed-once-lint-config` (`fd00b59a`, direct-push signature rule), with merge queues enabled per repository before the sync. One session runs it.
 - [ ] 6.4 Archive: `adr.md` moves to `docs/decisions/` with the next free SKEL number

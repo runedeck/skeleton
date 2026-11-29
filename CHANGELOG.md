@@ -85,6 +85,7 @@ All notable changes to Skeleton are documented here, following [Keep a Changelog
 - Remove `CLAUDE.md` from the template payload, so `AGENTS.md` is the only instruction file a consumer receives.
 - Remove consumer byte comparisons against the moving skeleton branch.
 - Remove the `spec:none` label from every repository through the label synchronization.
+- Remove the open-seal and the merge-seal: the `owner-seal` workflow and required check, `scripts/verify-seal`, and the signature check on a direct push to `main`. Release tags stay signed.
 
 ### Fixed
 
