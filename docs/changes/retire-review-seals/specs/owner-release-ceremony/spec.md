@@ -2,7 +2,7 @@
 
 ### Requirement: Release Notes Attestation
 
-Every pull request body MUST carry a Release Notes section with at least one entry, `- N/A` legal for work with no user-facing effect, and the release workflow MUST compile the sections of merged pull requests into the release body the owner signs over. A body edit MUST increment the ledger generation. If the body changes at or after merge, release compilation MUST fail because the public API cannot attest the merge-time body.
+Every pull request body MUST carry a Release Notes section with at least one entry, `- N/A` legal for work with no user-facing effect, and the release workflow MUST compile the sections of merged pull requests into the release body the owner signs over. A body edit MUST increment the ledger generation. A bot summary block that a review bot writes between its own markers is no body edit, and it MUST NOT move the generation. If the body changes at or after merge, release compilation MUST fail because the public API cannot attest the merge-time body.
 
 #### Scenario: Missing section
 
